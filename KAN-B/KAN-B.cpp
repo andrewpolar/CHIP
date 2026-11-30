@@ -58,17 +58,17 @@ int main() {
 	const double featureMax = 10.0;
 
 	//network
-	const int nU0 = 20;
+	const int nU0 = 10;
 	const int nU1 = 10;
-	const int nU2 = 4;
+	const int nU2 = 5;
 	const int nU3 = nTargets;
-	const int nPoints0 = 2;
-	const int nPoints1 = 12;
+	const int nPoints0 = 3;
+	const int nPoints1 = 16;
 	const int nPoints2 = 16;
-	const int nPoints3 = 22;
+	const int nPoints3 = 16;
 
 	//training parameters
-	const int alpha_shift = 6;
+	const int alpha_shift = 5;
 	const int nMaxEpochs = 32;
 	const double termination = 0.985;
 
