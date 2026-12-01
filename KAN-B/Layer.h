@@ -27,27 +27,7 @@ public:
         assert(nFunctionsInU > 0);
         assert(nPointsInArg >= 2);
 
-        int fmean = ((nPointsInFunc - 1) * segment) >> 1;
-        int frange4 = fmean >> 1;
-        int low = (fmean - frange4);
-        int high = (fmean + frange4);
-
-        deltaShift = 0;
-        int s = segment;
-        while (s > 1) {
-            s >>= 1;
-            ++deltaShift;
-        }
-
-        std::uniform_int_distribution<int> dist(low, high);
-        for (int id = 0; id < nUrysohns * nFunctionsInU; ++id) {
-            indexes[id] = 0;
-            offsets[id] = 0;
-            int base = id * nPointsInArg;
-            for (int p = 0; p < nPointsInArg; ++p) {
-                matrix[base + p] = dist(RND);
-            }
-        }
+        InitializeLayer(nPointsInFunc, RND);
     }
 
     void PredictLayer(const std::vector<int>& input, bool freezeModel = false) {
@@ -158,19 +138,45 @@ public:
         }
     }
 
+    int GetLayerSize() {
+        return (int)matrix.size();
+    }
+
     std::vector<int> response;
     std::vector<int> deltas;
-    std::vector<int> derivatives;
-    bool useDerivatives;
-
-    // Flattened flock matrix table:
-    std::vector<int> matrix;
 
 private:
+    std::vector<int> matrix;
+    std::vector<int> derivatives;
     std::vector<int> indexes;
     std::vector<int> offsets;
     int nUrysohns, nFunctionsInU, nPointsInArg;
     int fixedMin, fixedMax, segment, deltaShift;
+    bool useDerivatives;
+
+    void InitializeLayer(int nPointsInFunc, std::mt19937& RND) {
+        int fmean = ((nPointsInFunc - 1) * segment) >> 1;
+        int frange4 = fmean >> 1;
+        int low = (fmean - frange4);
+        int high = (fmean + frange4);
+
+        deltaShift = 0;
+        int s = segment;
+        while (s > 1) {
+            s >>= 1;
+            ++deltaShift;
+        }
+
+        std::uniform_int_distribution<int> dist(low, high);
+        for (int id = 0; id < nUrysohns * nFunctionsInU; ++id) {
+            indexes[id] = 0;
+            offsets[id] = 0;
+            int base = id * nPointsInArg;
+            for (int p = 0; p < nPointsInArg; ++p) {
+                matrix[base + p] = dist(RND);
+            }
+        }
+    }
 
     inline int Compute(int x, int id) {
         int index = x >> deltaShift;
